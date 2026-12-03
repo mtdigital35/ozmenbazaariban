@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ÖZMEN BAZAAR • Ödeme Bilgileri</title>
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Plus Jakarta Sans Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -12,7 +14,6 @@
     :root {
       --bg-dark: #0e0908;
       --brand-crimson: #b83227;
-      --brand-crimson-soft: rgba(184, 50, 39, 0.24);
       --brand-cream: #f4eadc;
       --glass-bg: rgba(24, 15, 14, 0.72);
       --glass-border: rgba(244, 234, 220, 0.13);
@@ -91,7 +92,7 @@
       50% { background-position: 100% 50%; }
     }
 
-    /* Tıklanabilir kopyalama kutuları */
+    /* Tek dokunuşla kopyalama kutuları */
     .copy-box {
       background: rgba(244, 234, 220, 0.04);
       border: 1px solid rgba(244, 234, 220, 0.12);
@@ -118,7 +119,7 @@
         0 0 28px rgba(184, 50, 39, 0.28);
     }
 
-    /* Alt bildirim toast animasyonu */
+    /* Alt toast bildirim animasyonu */
     #toast {
       transform: translate(-50%, 140%);
       opacity: 0;
@@ -137,10 +138,10 @@
   <div class="ambient-grid"></div>
 
   <main class="relative z-10 w-full max-w-md flex flex-col items-center">
-    <!-- Merkez Logo Alanı -->
+    <!-- Merkez Marka Logosu -->
     <div class="mb-5 flex flex-col items-center">
       <div class="logo-ring w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1.5 bg-[#f4eadc] flex items-center justify-center">
-        <!-- Krem dairesel rozet içinde bordo zemin, dondurma külahı, çiçek, yapraklar, fincan ve ÖZMEN BAZAAR yazısı -->
+        <!-- Krem dairesel çerçeveli bordo rozet, dondurma külahı, çiçek, yapraklar, fincan ve ÖZMEN BAZAAR tipografisi -->
         <svg viewBox="0 0 240 240" class="w-full h-full rounded-full" role="img" aria-label="Özmen Bazaar Logosu">
           <circle cx="120" cy="120" r="118" fill="#f4eadc" />
           <circle cx="120" cy="120" r="107" fill="none" stroke="#a82a20" stroke-width="3.2" />
@@ -171,7 +172,7 @@
             </g>
           </g>
 
-          <!-- Marka Tipografisi -->
+          <!-- Marka Yazısı -->
           <text x="120" y="114" text-anchor="middle" fill="#f4eadc" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="27" letter-spacing="1.5">ÖZMEN</text>
           <text x="120" y="143" text-anchor="middle" fill="#f4eadc" font-family="Georgia, 'Times New Roman', serif" font-weight="600" font-size="22.5" letter-spacing="2.2">BAZAAR</text>
 
@@ -215,7 +216,7 @@
         </div>
 
         <div class="space-y-4">
-          <!-- Hesap Alanı 1: Alıcı Adı Soyadı -->
+          <!-- Kutu 1: Alıcı Adı Soyadı -->
           <button
             type="button"
             data-copy="Şule Özmen"
@@ -239,10 +240,10 @@
             </span>
           </button>
 
-          <!-- Hesaplar Arası Ayırıcı Çizgi -->
+          <!-- Kutular Arası Ayırıcı Çizgi -->
           <div class="h-px w-full bg-gradient-to-r from-transparent via-[#f4eadc]/15 to-transparent"></div>
 
-          <!-- Hesap Alanı 2: Banka • IBAN -->
+          <!-- Kutu 2: Banka • IBAN -->
           <button
             type="button"
             data-copy="TR62 0001 0040 3878 0602 2550 02"
@@ -264,22 +265,6 @@
               </svg>
               <span class="badge-text">Kopyala</span>
             </span>
-          </button>
-        </div>
-
-        <!-- Tek Tıkla .html İndirme Aksiyonu -->
-        <div class="mt-5 pt-4 border-t border-[#f4eadc]/10 flex items-center justify-center">
-          <button
-            id="download-html-btn"
-            type="button"
-            class="w-full inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold text-[#f4eadc] bg-[#b83227]/85 hover:bg-[#c9382c] active:scale-[0.99] border border-[#f4eadc]/20 shadow-lg transition-all cursor-pointer focus:outline-none"
-          >
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
-            <span>Sayfayı İndir (.html)</span>
           </button>
         </div>
       </div>
@@ -309,11 +294,10 @@
     (function () {
       const toast = document.getElementById('toast');
       const toastText = document.getElementById('toast-text');
-      const downloadBtn = document.getElementById('download-html-btn');
       let toastTimer = null;
 
       /**
-       * Alt bildirim çubuğunu belirli bir metinle gösterir ve otomatik gizler.
+       * Alt bildirim çubuğunu gösterir ve otomatik gizler.
        * @param {string} message
        */
       function showToast(message) {
@@ -327,7 +311,7 @@
       }
 
       /**
-       * iFrame veya kısıtlı ortamlarda document.execCommand ile kopyalama yedeği.
+       * iFrame veya güvenli olmayan bağlamlarda document.execCommand ile kopyalama yedeği.
        * @param {string} text
        * @returns {boolean}
        */
@@ -354,7 +338,7 @@
       }
 
       /**
-       * Önce modern navigator.clipboard API'sini dener, başarısızsa fallbackCopy'ye düşer.
+       * Modern clipboard API'sini dener, gerekirse execCommand yedeğine geçer.
        * @param {string} text
        * @returns {Promise<boolean>}
        */
@@ -370,7 +354,7 @@
         return fallbackCopy(text);
       }
 
-      // Her tıklanabilir hesap kutusuna kopyalama davranışı ekle
+      // Kopyalanabilir hesap kutularına tıklama olaylarını bağla
       const buttons = document.querySelectorAll('.copy-box');
       buttons.forEach((btn) => {
         const badge = btn.querySelector('.copy-badge');
@@ -410,27 +394,6 @@
           }
         });
       });
-
-      // Mevcut tek-dosya HTML kaynağını Blob üzerinden .html olarak indir
-      if (downloadBtn) {
-        downloadBtn.addEventListener('click', () => {
-          try {
-            const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = 'ozmen-bazaar-odeme.html';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
-            showToast('ozmen-bazaar-odeme.html indirildi ✓');
-          } catch (err) {
-            showToast('İndirme sırasında bir hata oluştu');
-          }
-        });
-      }
     })();
   </script>
 </body>
