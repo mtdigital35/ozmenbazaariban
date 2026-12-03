@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ÖZMEN BAZAAR • Ödeme Bilgileri</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #0e0908;
+      --brand-crimson: #b83227;
+      --brand-crimson-soft: rgba(184, 50, 39, 0.24);
+      --brand-cream: #f4eadc;
+      --glass-bg: rgba(24, 15, 14, 0.72);
+      --glass-border: rgba(244, 234, 220, 0.13);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--brand-cream);
+      min-height: 100dvh;
+      margin: 0;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Marka dokulu karanlık ortam zemini */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 12%, rgba(184, 50, 39, 0.28), transparent 52%),
+        radial-gradient(circle at 15% 85%, rgba(244, 234, 220, 0.06), transparent 45%),
+        radial-gradient(circle at 88% 80%, rgba(155, 36, 27, 0.18), transparent 48%),
+        linear-gradient(180deg, #120b0a 0%, #090605 100%);
+    }
+
+    .ambient-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.22;
+      background-image:
+        linear-gradient(to right, rgba(244, 234, 220, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(244, 234, 220, 0.05) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: radial-gradient(circle at 50% 35%, black 30%, transparent 82%);
+    }
+
+    /* Buzlu cam kart yüzeyi */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(145%);
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 24px 60px -15px rgba(0, 0, 0, 0.78),
+        0 0 0 1px rgba(184, 50, 39, 0.14) inset;
+    }
+
+    /* Kart üst enerji çizgisi */
+    .energy-line {
+      height: 3px;
+      width: 100%;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(244, 234, 220, 0.35) 22%,
+        #d9483b 50%,
+        rgba(244, 234, 220, 0.35) 78%,
+        transparent 100%
+      );
+      background-size: 200% 100%;
+      animation: energySweep 4.2s ease-in-out infinite;
+    }
+
+    @keyframes energySweep {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    /* Tıklanabilir kopyalama kutuları */
+    .copy-box {
+      background: rgba(244, 234, 220, 0.04);
+      border: 1px solid rgba(244, 234, 220, 0.12);
+      transition: transform 0.16s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .copy-box:hover {
+      background: rgba(184, 50, 39, 0.13);
+      border-color: rgba(217, 72, 59, 0.48);
+    }
+
+    .copy-box:active {
+      transform: scale(0.988);
+    }
+
+    .copy-box.copied {
+      background: rgba(34, 197, 94, 0.12);
+      border-color: rgba(74, 222, 128, 0.55);
+    }
+
+    .logo-ring {
+      box-shadow:
+        0 12px 32px -8px rgba(0, 0, 0, 0.75),
+        0 0 28px rgba(184, 50, 39, 0.28);
+    }
+
+    /* Alt bildirim toast animasyonu */
+    #toast {
+      transform: translate(-50%, 140%);
+      opacity: 0;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+
+    #toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center px-4 py-8 sm:py-10">
+  <!-- Ortam arka plan katmanları -->
+  <div class="ambient-bg"></div>
+  <div class="ambient-grid"></div>
+
+  <main class="relative z-10 w-full max-w-md flex flex-col items-center">
+    <!-- Merkez Logo Alanı -->
+    <div class="mb-5 flex flex-col items-center">
+      <div class="logo-ring w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1.5 bg-[#f4eadc] flex items-center justify-center">
+        <!-- Krem dairesel rozet içinde bordo zemin, dondurma külahı, çiçek, yapraklar, fincan ve ÖZMEN BAZAAR yazısı -->
+        <svg viewBox="0 0 240 240" class="w-full h-full rounded-full" role="img" aria-label="Özmen Bazaar Logosu">
+          <circle cx="120" cy="120" r="118" fill="#f4eadc" />
+          <circle cx="120" cy="120" r="107" fill="none" stroke="#a82a20" stroke-width="3.2" />
+          <circle cx="120" cy="120" r="100" fill="#b43126" />
+
+          <!-- Üst İkonlar: Dondurma Külahı, Çiçek, Yaprak -->
+          <g fill="#f4eadc" stroke="#f4eadc" stroke-width="1.2" stroke-linejoin="round">
+            <!-- Dondurma külahı -->
+            <circle cx="75" cy="52" r="10" />
+            <polygon points="65,61 85,61 75,85" fill="none" stroke-width="2" />
+            <line x1="69" y1="68" x2="81" y2="75" stroke-width="1.4" />
+            <line x1="81" y1="68" x2="69" y2="75" stroke-width="1.4" />
+
+            <!-- Çiçek -->
+            <g transform="translate(122, 61)">
+              <circle cx="0" cy="-11" r="6" />
+              <circle cx="10.5" cy="-3.5" r="6" />
+              <circle cx="6.5" cy="9" r="6" />
+              <circle cx="-6.5" cy="9" r="6" />
+              <circle cx="-10.5" cy="-3.5" r="6" />
+              <circle cx="0" cy="0" r="5" fill="#b43126" />
+            </g>
+
+            <!-- Sağ üst yaprak -->
+            <g transform="translate(166, 61) rotate(-25)">
+              <path d="M-12,0 Q0,-10 13,0 Q0,10 -12,0 Z" />
+              <line x1="-13" y1="0" x2="11" y2="0" stroke="#b43126" stroke-width="1.4" />
+            </g>
+          </g>
+
+          <!-- Marka Tipografisi -->
+          <text x="120" y="114" text-anchor="middle" fill="#f4eadc" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="27" letter-spacing="1.5">ÖZMEN</text>
+          <text x="120" y="143" text-anchor="middle" fill="#f4eadc" font-family="Georgia, 'Times New Roman', serif" font-weight="600" font-size="22.5" letter-spacing="2.2">BAZAAR</text>
+
+          <!-- Alt İkonlar: Fincan, Yaprak, Yaprak -->
+          <g fill="#f4eadc" stroke="#f4eadc" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Sıcak fincan -->
+            <path d="M62,167 H86 V176 A10,10 0 0,1 62,176 Z" />
+            <path d="M86,169 H91 A4.5,4.5 0 0,1 86,178" fill="none" stroke-width="2" />
+            <path d="M70,161 Q68,157 71,154" fill="none" stroke-width="1.6" />
+            <path d="M77,161 Q75,157 78,154" fill="none" stroke-width="1.6" />
+
+            <!-- Orta yaprak -->
+            <g transform="translate(121, 173) rotate(-32)">
+              <path d="M-13,0 Q0,-11 14,0 Q0,11 -13,0 Z" />
+              <line x1="-15" y1="0" x2="10" y2="0" stroke="#b43126" stroke-width="1.5" />
+            </g>
+
+            <!-- Sağ alt yaprak -->
+            <g transform="translate(162, 172) rotate(-42)">
+              <path d="M-12,0 Q0,-9 13,0 Q0,9 -12,0 Z" />
+              <line x1="-14" y1="0" x2="9" y2="0" stroke="#b43126" stroke-width="1.4" />
+            </g>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Buzlu Cam Ödeme Kartı -->
+    <section class="glass-card w-full rounded-3xl overflow-hidden">
+      <div class="energy-line"></div>
+
+      <div class="p-6 sm:p-7">
+        <!-- Başlık ve Alt Not -->
+        <div class="text-center mb-6">
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-wide text-[#f4eadc]">
+            ÖZMEN BAZAAR • ÖDEME BİLGİLERİ
+          </h1>
+          <p class="mt-1.5 text-xs sm:text-sm text-[#f4eadc]/70 font-medium">
+            Tek dokunuşla kopyalayın
+          </p>
+        </div>
+
+        <div class="space-y-4">
+          <!-- Hesap Alanı 1: Alıcı Adı Soyadı -->
+          <button
+            type="button"
+            data-copy="Şule Özmen"
+            data-label="Alıcı adı soyadı kopyalandı"
+            class="copy-box w-full text-left rounded-2xl p-4 flex items-center justify-between gap-3 cursor-pointer focus:outline-none"
+          >
+            <div class="min-w-0">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-[#f4eadc]/55">
+                ALICI ADI SOYADI
+              </div>
+              <div class="mt-1 text-base sm:text-[17px] font-bold text-[#f4eadc] truncate">
+                Şule Özmen
+              </div>
+            </div>
+            <span class="copy-badge shrink-0 inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold bg-[#f4eadc]/10 text-[#f4eadc]/90 border border-[#f4eadc]/15 transition-all">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span class="badge-text">Kopyala</span>
+            </span>
+          </button>
+
+          <!-- Hesaplar Arası Ayırıcı Çizgi -->
+          <div class="h-px w-full bg-gradient-to-r from-transparent via-[#f4eadc]/15 to-transparent"></div>
+
+          <!-- Hesap Alanı 2: Banka • IBAN -->
+          <button
+            type="button"
+            data-copy="TR62 0001 0040 3878 0602 2550 02"
+            data-label="IBAN kopyalandı"
+            class="copy-box w-full text-left rounded-2xl p-4 flex items-center justify-between gap-3 cursor-pointer focus:outline-none"
+          >
+            <div class="min-w-0">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-[#f4eadc]/55">
+                BANKA • IBAN
+              </div>
+              <div class="mt-1 text-sm sm:text-[15px] font-bold tracking-wider text-[#f4eadc] break-all">
+                TR62 0001 0040 3878 0602 2550 02
+              </div>
+            </div>
+            <span class="copy-badge shrink-0 inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold bg-[#f4eadc]/10 text-[#f4eadc]/90 border border-[#f4eadc]/15 transition-all">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span class="badge-text">Kopyala</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Tek Tıkla .html İndirme Aksiyonu -->
+        <div class="mt-5 pt-4 border-t border-[#f4eadc]/10 flex items-center justify-center">
+          <button
+            id="download-html-btn"
+            type="button"
+            class="w-full inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold text-[#f4eadc] bg-[#b83227]/85 hover:bg-[#c9382c] active:scale-[0.99] border border-[#f4eadc]/20 shadow-lg transition-all cursor-pointer focus:outline-none"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Sayfayı İndir (.html)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Alt İmza ve Not Alanı -->
+    <footer class="mt-5 w-full px-2 flex items-center justify-between gap-2 text-[11px] sm:text-xs text-[#f4eadc]/55">
+      <span>Güvenli ödeme kartı</span>
+      <span class="font-medium text-[#f4eadc]/75 text-right">Tasarım: MT Digital 05336940251</span>
+    </footer>
+  </main>
+
+  <!-- Alt Toast Bildirimi -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 left-1/2 z-50 flex items-center gap-2 rounded-full bg-[#1b1211]/95 border border-emerald-400/40 px-4 py-2.5 text-xs sm:text-sm font-semibold text-emerald-300 shadow-2xl backdrop-blur-md pointer-events-none"
+  >
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+    <span id="toast-text">Kopyalandı ✓</span>
+  </div>
+
+  <script>
+    (function () {
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toast-text');
+      const downloadBtn = document.getElementById('download-html-btn');
+      let toastTimer = null;
+
+      /**
+       * Alt bildirim çubuğunu belirli bir metinle gösterir ve otomatik gizler.
+       * @param {string} message
+       */
+      function showToast(message) {
+        if (!toast || !toastText) return;
+        toastText.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('show');
+        }, 2200);
+      }
+
+      /**
+       * iFrame veya kısıtlı ortamlarda document.execCommand ile kopyalama yedeği.
+       * @param {string} text
+       * @returns {boolean}
+       */
+      function fallbackCopy(text) {
+        let success = false;
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.top = '-9999px';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        textarea.setSelectionRange(0, textarea.value.length);
+
+        try {
+          success = document.execCommand('copy');
+        } catch (err) {
+          success = false;
+        }
+
+        document.body.removeChild(textarea);
+        return success;
+      }
+
+      /**
+       * Önce modern navigator.clipboard API'sini dener, başarısızsa fallbackCopy'ye düşer.
+       * @param {string} text
+       * @returns {Promise<boolean>}
+       */
+      async function copyToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch (err) {
+            return fallbackCopy(text);
+          }
+        }
+        return fallbackCopy(text);
+      }
+
+      // Her tıklanabilir hesap kutusuna kopyalama davranışı ekle
+      const buttons = document.querySelectorAll('.copy-box');
+      buttons.forEach((btn) => {
+        const badge = btn.querySelector('.copy-badge');
+        const badgeText = btn.querySelector('.badge-text');
+        const defaultBadgeText = badgeText ? badgeText.textContent : 'Kopyala';
+        let resetTimer = null;
+
+        btn.addEventListener('click', async () => {
+          const textToCopy = btn.getAttribute('data-copy') || '';
+          const label = btn.getAttribute('data-label') || 'Panoya kopyalandı';
+          const ok = await copyToClipboard(textToCopy);
+
+          if (ok) {
+            btn.classList.add('copied');
+            if (badge) {
+              badge.classList.remove('bg-[#f4eadc]/10', 'text-[#f4eadc]/90', 'border-[#f4eadc]/15');
+              badge.classList.add('bg-emerald-500/20', 'text-emerald-300', 'border-emerald-400/45');
+            }
+            if (badgeText) {
+              badgeText.textContent = 'Kopyalandı ✓';
+            }
+            showToast(`${label} • Kopyalandı ✓`);
+
+            clearTimeout(resetTimer);
+            resetTimer = setTimeout(() => {
+              btn.classList.remove('copied');
+              if (badge) {
+                badge.classList.remove('bg-emerald-500/20', 'text-emerald-300', 'border-emerald-400/45');
+                badge.classList.add('bg-[#f4eadc]/10', 'text-[#f4eadc]/90', 'border-[#f4eadc]/15');
+              }
+              if (badgeText) {
+                badgeText.textContent = defaultBadgeText;
+              }
+            }, 1800);
+          } else {
+            showToast('Kopyalama başarısız, lütfen manuel seçin');
+          }
+        });
+      });
+
+      // Mevcut tek-dosya HTML kaynağını Blob üzerinden .html olarak indir
+      if (downloadBtn) {
+        downloadBtn.addEventListener('click', () => {
+          try {
+            const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'ozmen-bazaar-odeme.html';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast('ozmen-bazaar-odeme.html indirildi ✓');
+          } catch (err) {
+            showToast('İndirme sırasında bir hata oluştu');
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
